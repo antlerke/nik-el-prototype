@@ -2051,7 +2051,7 @@ main>.band-sec{padding-bottom:7.5rem}
    A row shows its dealer on the map; the chosen row is dark. Phone and hours are in the card */
 .locator{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem;align-items:start}
 .dealer-more{display:none}
-.locator .vlist{max-height:45rem;overflow:auto;margin-top:1rem;gap:.5rem;padding:2px .5rem 2px 2px}
+.locator .vlist{max-height:45rem;overflow:auto;margin:1rem 0 0 -2px;gap:.5rem;padding:2px .5rem 2px 2px}
 .dealer{position:relative;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;row-gap:.5rem;padding:1rem 1.5rem;border-radius:1rem}
 .dealer h2{font-size:1.25rem;line-height:1.15}
 .dealer .cd{margin-top:.25rem;font-size:1rem}
@@ -2083,7 +2083,7 @@ main>.band-sec{padding-bottom:7.5rem}
   .locator-map{order:2;position:static;margin-top:1rem}
   .locator .contact-card{display:none}
   .locator .map{min-height:20rem}
-  .locator .vlist{order:3;max-height:none;overflow:visible;gap:0;margin-top:1rem;padding:0}
+  .locator .vlist{order:3;max-height:none;overflow:visible;gap:0;margin:1rem 0 0;padding:0}
   .vlist.short .dealer:nth-child(n+9){display:none}
   .dealer-more{display:inline-flex;order:4;align-self:flex-start;margin-top:1rem}
   .dealer{grid-template-columns:minmax(0,1fr);gap:.5rem;padding:1rem 3rem 1rem 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line)}
