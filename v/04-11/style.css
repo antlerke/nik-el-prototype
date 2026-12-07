@@ -2047,10 +2047,10 @@ main>.band-sec{padding-bottom:7.5rem}
 /* where to buy page */
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .dealer h2,.dealer .spec b,.contact-card h2{overflow-wrap:anywhere}
-/* a store locator: regions and the dealer list on the left, the map and the chosen dealer's card on the right.
+/* a store locator: the region and the dealer list on the left, the map and the chosen dealer's card on the right.
    A row shows its dealer on the map; the chosen row is dark. Phone and hours are in the card */
 .locator{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem;align-items:start}
-.locator .tabs{margin-top:0}
+.dealer-more{display:none}
 .locator .vlist{max-height:45rem;overflow:auto;margin-top:1rem;gap:.5rem;padding:2px .5rem 2px 2px}
 .dealer{position:relative;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;row-gap:.5rem;padding:1rem 1.5rem;border-radius:1rem}
 .dealer h2{font-size:1.25rem;line-height:1.15}
@@ -2074,20 +2074,25 @@ main>.band-sec{padding-bottom:7.5rem}
 @media (hover:hover) and (pointer:fine) and (min-width:901px){
   .dealer:not(.on):hover{box-shadow:0 0 0 1.5px var(--ink),0 .75rem 2rem -1.5rem rgba(19,56,93,.28)}
 }
-/* tablets and phones: the tabs, a small map, then short rows (name and region) with a chevron;
+/* tablets and phones: the region, a small map, then short rows (name and region) with a chevron;
    the chosen row opens dark with the address, phone, hours and the route button, so the card beside the map is not shown */
 @media (max-width:900px){
   .locator{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .locator-list{display:contents}
-  .locator .tabs{order:1}
+  .locator .fld{order:1}
   .locator-map{order:2;position:static;margin-top:1rem}
   .locator .contact-card{display:none}
   .locator .map{min-height:20rem}
-  .locator .vlist{order:3;max-height:none;overflow:visible;gap:0;margin-top:1rem;padding:0;border-top:1px solid var(--line)}
-  .dealer{grid-template-columns:minmax(0,1fr);gap:.5rem;padding:1rem 3rem 1rem 0;border-radius:0;background:none;box-shadow:none;border-bottom:1px solid var(--line)}
+  .locator .vlist{order:3;max-height:none;overflow:visible;gap:0;margin-top:1rem;padding:0}
+  .vlist.short .dealer:nth-child(n+9){display:none}
+  .dealer-more{display:inline-flex;order:4;align-self:flex-start;margin-top:1rem}
+  .dealer{grid-template-columns:minmax(0,1fr);gap:.5rem;padding:1rem 3rem 1rem 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line)}
+  .dealer:first-child,.dealer.on,.dealer.on+.dealer{border-top:0}
+  .dealer .spec-tel b{margin:-.125rem 0}
+  .dealer .spec a{position:relative;z-index:1;display:block;padding:.125rem 0;color:inherit;text-decoration:none}
   .dealer::after{content:"";position:absolute;right:.5rem;top:1.5rem;width:.5625rem;height:.5625rem;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
   .dealer:not(.on) .spec,.dealer:not(.on) .btn{display:none}
-  .dealer.on{margin:.5rem 0;padding:1rem 3rem 1rem 1rem;border-radius:1rem;border-bottom:0}
+  .dealer.on{margin:.5rem 0;padding:1rem 3rem 1rem 1rem;border-radius:1rem}
   .dealer.on::after{right:1.25rem;top:1.75rem;border-color:#ffffff;transform:rotate(-135deg)}
   .dealer.on .spec{display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:.5rem}
   .dealer .btn{grid-column:auto;grid-row:auto;justify-self:start;margin-top:.5rem}
@@ -2095,6 +2100,7 @@ main>.band-sec{padding-bottom:7.5rem}
 @media (max-width:600px){
   .locator .map{min-height:13.75rem}
   .dealer .btn{justify-self:stretch}
+  .dealer-more{align-self:stretch}
 }
 
 /* about page */

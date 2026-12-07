@@ -31,20 +31,19 @@
 <div class="wrap pbody">
 <div class="locator">
   <div class="locator-list">
-    <div class="tabs" role="tablist" aria-label="Регіон">
-      <sc-for list="{{regs}}" as="r" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{r.on}}" aria-controls="dealer-panel" onClick="{{r.pick}}">{{r.t}}</button></sc-for>
-    </div>
-    <div class="vlist" id="dealer-panel" role="tabpanel" aria-label="{{regName}}">
+    <div class="fld"><label for="dealer-reg">Область</label><select id="dealer-reg" onChange="{{onReg}}"><option value="">Усі області ({{total}})</option><sc-for list="{{regs}}" as="r"><option value="{{r.v}}">{{r.v}} область ({{r.count}})</option></sc-for></select></div>
+    <div class="vlist {{listCls}}" id="dealer-panel" role="group" aria-label="Дилери: {{regName}}">
       <sc-for list="{{rows}}" as="d" hint-placeholder-count="8">
         <article class="vac dealer {{d.cls}}">
           <div><h2><button type="button" class="dealer-pick" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.n}}</button></h2><p class="cd">{{d.reg}}</p></div>
-          <div class="spec addr"><span>Адреса</span><b>{{d.addr}}</b></div>
-          <div class="spec spec-tel"><span>Телефон</span><b>{{d.tel}}</b></div>
+          <sc-if value="{{d.addr}}"><div class="spec addr"><span>Адреса</span><b>{{d.addr}}</b></div></sc-if>
+          <div class="spec spec-tel"><span>Телефон</span><b><sc-for list="{{d.tels}}" as="t"><a href="{{t.href}}">{{t.t}}</a></sc-for></b></div>
           <div class="spec spec-hours"><span>Графік</span><b>[Графік роботи]</b></div>
-          <a href="{{d.route}}" target="{{d.tab}}" rel="noopener" class="btn btn-line" aria-label="Маршрут: {{d.n}}">Маршрут</a>
+          <sc-if value="{{d.route}}"><a href="{{d.route}}" target="_blank" rel="noopener" class="btn btn-line" aria-label="Маршрут: {{d.n}}">Маршрут</a></sc-if>
         </article>
       </sc-for>
     </div>
+    <sc-if value="{{long}}"><button type="button" class="btn btn-line dealer-more" aria-expanded="{{openAria}}" aria-controls="dealer-panel" onClick="{{toggle}}">{{moreLabel}}</button></sc-if>
   </div>
   <div class="locator-map">
     <div class="lab">
@@ -55,11 +54,11 @@
         <h2>{{dealer.n}}</h2>
         <small>{{dealer.reg}}</small>
         <div class="clist">
-          <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></i><span>{{dealer.addr}}</span></div>
-          <a href="{{dealer.call}}"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg></i><span class="num">{{dealer.tel}}</span></a>
+          <sc-if value="{{dealer.addr}}"><div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></i><span>{{dealer.addr}}</span></div></sc-if>
+          <sc-for list="{{dealer.tels}}" as="t"><a href="{{t.href}}"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg></i><span class="num">{{t.t}}</span></a></sc-for>
           <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></i><span class="num">[Пн–Пт, графік]</span></div>
         </div>
-        <a href="{{dealer.route}}" target="{{dealer.tab}}" rel="noopener" class="btn btn-ink">Прокласти маршрут</a>
+        <sc-if value="{{dealer.route}}"><a href="{{dealer.route}}" target="_blank" rel="noopener" class="btn btn-ink">Прокласти маршрут</a></sc-if>
       </div>
     </div>
   </div>
@@ -84,31 +83,119 @@ window.DC_BLOBS = {};
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { cookie: true, menu: false, pin: 0, reg: 0 };
+    this.state = { cookie: true, menu: false, pin: 0, reg: '', open: false };
   }
   renderVals() {
     const s = this.state;
-    // three real dealers from nik-el.com («Партнери») show how a filled row, card and map look; the rest wait for the company's list
-    const D = [
-      { n: 'ТОВ «Компанія ЛІНА»', r: 1, city: 'Київ', addr: 'вул. Куренівська, 18, офіс 424', at: '50.49389,30.48877', tel: '+380 (44) 222-00-02' },
-      { n: 'ПП «Галиченерго»', r: 2, city: 'Львів', addr: 'вул. Зелена, 273', at: '49.80185,24.06612', tel: '+380 (32) 240-41-46' },
-      { n: 'ТОВ «БУДКОНТИНЕНТСЕРВІС»', r: 3, city: 'Дніпро', addr: 'просп. Олександра Поля, 50д', at: '48.45111,35.01947', tel: '+380 (67) 575-78-87' },
-      { n: '[Дилер Г]', r: 4 }, { n: '[Дилер Д]', r: 4 }, { n: '[Дилер Е]', r: 4 }, { n: '[Дилер Є]', r: 4 }, { n: '[Дилер Ж]', r: 4 }
-    ];
-    const R = [[0, 'Усі регіони'], [1, 'Київська'], [2, 'Львівська'], [3, 'Дніпропетровська'], [4, '[Інші області]']];
-    // Google Maps without a key shows one place, the chosen dealer; a placeholder keeps the drawn map. Coordinates (at), because
-    // Google finds «Куренівська, 18» now in one place, now a kilometre away.
+    // all dealers from nik-el.com («Партнери»), 07.12.2026. No address there: no address row, map or route button. Hours are nowhere, so they stay a placeholder.
+    // at = the point on the map. Coordinates, because Google finds some addresses now in one place, now a kilometre away; none = no reliable point
+    const BY = {
+      'Київська': [
+        { n: 'ТОВ «Сфералайн ЛТД»', city: 'Київ', addr: 'просп. Перемоги, 67, бізнес-парк «Нивки-Сіті», буд. Р', at: '50.45620,30.40609', tel: ['+380 (44) 205-37-15'] },
+        { n: 'ТОВ «Б.А.К.»', city: 'Київ', addr: 'просп. Любомира Гузара, 40', at: '50.43716,30.41267', tel: ['+380 (63) 437-77-37'] },
+        { n: 'ТОВ «ГРАН-КОМ»', city: 'Київ', addr: 'вул. Алма-Атинська, 8, оф. 307/406/407', at: '50.43714,30.65117', tel: ['+380 (44) 573-41-07', '+380 (44) 573-41-02'] },
+        { n: 'Електротехнічна компанія «E.NEXT-Україна»', city: 'Вишневе', addr: 'вул. Київська, 27а, будова Б', tel: ['+380 (44) 500-90-00', '+380 (44) 594-39-90'] },
+        { n: 'ТОВ «Компанія ЛІНА»', city: 'Київ', addr: 'вул. Куренівська, 18, офіс 424', at: '50.49389,30.48877', tel: ['+380 (44) 222-00-02'] },
+        { n: 'ТОВ «КОМПАНІЯ АКСІОМ»', city: 'Київ', addr: 'вул. Велика Кільцева, 4а', at: '50.42607,30.36212', tel: ['0 (800) 213-500', '+380 (44) 383-89-60'] },
+        { n: 'ТОВ «Електро Трейд»', city: 'Київ', addr: 'просп. Любомира Гузара, 6', at: '50.44100,30.42895', tel: ['+380 (97) 944-04-77', '+380 (44) 228-33-17', '+380 (50) 337-07-10', '+380 (93) 332-67-53'] }
+      ],
+      'Вінницька': [
+        { n: 'ТОВ «ІТЦ «Енергооблік»', city: 'Вінниця', addr: 'вул. Пирогова, 151А, оф. 23', at: '49.21098,28.42792', tel: ['+380 (432) 57-19-19', '+380 (50) 461-48-89'] }
+      ],
+      'Волинська': [
+        { n: 'ТД «ВО-Електрик»', city: 'Луцьк', addr: 'вул. Фабрична, 3 (Володимирське кільце)', at: '50.74430,25.29945', tel: ['+380 (99) 240-27-77'] }
+      ],
+      'Дніпропетровська': [
+        { n: 'ТОВ «БУДКОНТИНЕНТСЕРВІС»', city: 'Дніпро', addr: 'просп. Олександра Поля, 50д', at: '48.45111,35.01947', tel: ['+380 (67) 575-78-87', '+380 (50) 320-43-09'] },
+        { n: 'ПП «АТ ЕЛЕКТРО»', city: 'Дніпро', addr: 'просп. Олександра Поля, 107', at: '48.44516,35.02069', tel: ['+380 (56) 785-19-63', '+380 (93) 397-67-59', '+380 (96) 707-89-53'] }
+      ],
+      'Донецька': [
+        { n: 'Інтернет-магазин «220i380»', tel: ['+380 (97) 251-14-13', '+380 (93) 473-57-74', '+380 (50) 233-77-18'] },
+        { n: 'ТОВ «ЕЛЕКТРО-НІК ПЛЮС»', tel: ['+380 (50) 606-60-85'] }
+      ],
+      'Житомирська': [
+        { n: 'ФОП Тишкевич Л. А. та ФОП Панасюк В. А.', city: 'Житомир', addr: 'ТЦ «ЗаТак» (відділ у правому крилі, вхід від зупинки)', at: '50.25667,28.70325', tel: ['+380 (66) 210-83-33', '+380 (96) 270-17-12', '+380 (97) 706-09-13'] }
+      ],
+      'Закарпатська': [
+        { n: 'ТОВ «Ті енд Ай Трейдінг»', city: 'Ужгород', addr: 'вул. Гойди, 10/43', at: '48.62730,22.29053', tel: ['+380 (50) 372-12-02', '+380 (93) 372-12-02'] },
+        { n: 'ПП «Закарпаттяобленергія»', city: 'Ужгородський район', tel: ['+380 (97) 372-12-02'] },
+        { n: 'ФОП Кордонець В. В.', city: 'Ужгород', addr: 'вул. Малинова, 19', at: '48.62973,22.26376', tel: ['+380 (77) 088-00-10'] }
+      ],
+      'Запорізька': [
+        { n: 'Магазин «ПИЛОЧКА»', city: 'Запоріжжя', addr: 'вул. Портова, 2', at: '47.86433,35.10289', tel: ['+380 (50) 322-26-88', '+380 (98) 770-60-96'] },
+        { n: 'Заставський Сергій Миколайович', city: 'Запоріжжя', addr: 'вул. Незалежної України, 27, пл. 1', at: '47.85905,35.10819', tel: ['+380 (67) 618-24-50', '+380 (97) 446-31-84'] }
+      ],
+      'Івано-Франківська': [
+        { n: 'ТОВ «ТЕГА ІНЖИНІРІНГ»', city: 'Івано-Франківськ', addr: 'вул. Саєвича, 5А', at: '48.91619,24.69703', tel: ['+380 (50) 844-44-08'] },
+        { n: 'ТОВ «УКРІНВЕСТПЛАСТ»', city: 'Івано-Франківськ', addr: 'вул. Надрічна, 6, оф. 104', at: '48.93744,24.70843', tel: ['+380 (66) 151-17-17', '+380 (96) 151-17-17'] }
+      ],
+      'Кіровоградська': [
+        { n: 'ПП «ЛЮАЛ»', city: 'Кропивницький', addr: 'вул. Велика Перспективна, 84', at: '48.50287,32.25788', tel: ['+380 (95) 189-28-88'] },
+        { n: 'ТОВ «ІВМ Енерджі»', city: 'Кропивницький', addr: 'вул. Віктора Чміленка, 62', at: '48.51145,32.26159', tel: ['+380 (95) 840-77-39', '+380 (68) 766-55-65'] },
+        { n: 'ТОВ «САН-ТАЙМ Енерджі»', city: 'Кропивницький', addr: 'вул. Велика Перспективна, 31/36', at: '48.51009,32.26743', tel: ['+380 (66) 144-65-30'] }
+      ],
+      'Луганська': [
+        { n: 'Інтернет-магазин «220i380»', tel: ['+380 (97) 251-14-13', '+380 (93) 473-57-74', '+380 (50) 233-77-18'] },
+        { n: 'ТОВ «ЕНЕРГОСЄВЄР»', tel: ['+380 (50) 273-28-77', '+380 (67) 181-72-51'] }
+      ],
+      'Львівська': [
+        { n: 'ПП «Галиченерго»', city: 'Львів', addr: 'вул. Зелена, 273', at: '49.80185,24.06612', tel: ['+380 (32) 240-41-46', '+380 (32) 240-42-82', '+380 (98) 031-37-02'] }
+      ],
+      'Миколаївська': [
+        { n: 'ПВКП «Югтехелектро»', city: 'Миколаїв', addr: 'вул. Садова, 1, каб. 204', at: '46.96906,32.00339', tel: ['+380 (512) 67-03-21', '+380 (512) 67-00-15'] }
+      ],
+      'Одеська': [
+        { n: 'ФОП Поцебіна Катерина Валеріївна', city: 'Одеса', tel: ['+380 (68) 912-79-11', '+380 (68) 633-40-74'] },
+        { n: 'ТОВ «Каблекс-Україна»', city: 'Одеса', addr: 'просп. Небесної Сотні, 101/2', at: '46.39345,30.70779', tel: ['+380 (48) 737-76-89'] }
+      ],
+      'Полтавська': [
+        { n: 'ТОВ «НВП «ТЕХ-АС»', city: 'Полтава', addr: 'вул. Сінна, 7, оф. 110/1', at: '49.58844,34.53957', tel: ['+380 (99) 281-54-63', '+380 (50) 941-34-61'] }
+      ],
+      'Рівненська': [
+        { n: 'Магазин DeWatt', city: 'Рівне', addr: 'вул. Захисників Маріуполя, 89', at: '50.63479,26.28319', tel: ['+380 (98) 266-09-90', '+380 (97) 620-07-27'] }
+      ],
+      'Сумська': [
+        { n: 'ТОВ «Сумиенергосервіс»', city: 'Суми', addr: 'вул. Черкаська, 7, оф. 3', tel: ['+380 (66) 418-22-74'] }
+      ],
+      'Тернопільська': [
+        { n: 'ФОП «ТЕСЛА ЮА»', city: 'Тернопіль', addr: 'вул. Текстильна, 30', at: '49.57811,25.62451', tel: ['+380 (98) 190-32-55', '+380 (67) 705-80-73', '+380 (67) 351-83-38'] },
+        { n: 'ФОП Довгань Петро Михайлович', city: 'Тернопіль', addr: 'вул. Текстильна, 30', at: '49.57811,25.62451', tel: ['+380 (98) 190-32-55', '+380 (67) 705-80-73', '+380 (67) 351-83-38'] },
+        { n: 'ПП «ЕТК»', city: 'Тернопіль', addr: 'вул. Текстильна, 1', at: '49.56750,25.61180', tel: ['+380 (96) 396-46-57'] }
+      ],
+      'Харківська': [
+        { n: 'ТОВ «Торговий Дім «Енергометер»', city: 'Харків', addr: 'просп. Науки, 60, офіс 211', at: '50.03291,36.22245', tel: ['+380 (66) 311-43-52', '+380 (73) 756-00-38', '+380 (68) 964-58-89'] },
+        { n: '«КОМПАНІЯ ЕДС»', city: 'Харків', addr: 'вул. Холодноярська, 5а (провулок Брянський, 5а)', at: '49.98531,36.27106', tel: ['+380 (98) 790-26-87', '+380 (93) 394-22-64', '+380 (50) 305-76-66'] },
+        { n: 'ТОВ «ХАРКІВЕНЕРГО»', city: 'Харків', addr: 'просп. Героїв Харкова, 124А', at: '49.97723,36.28784', tel: ['+380 (95) 680-36-50', '+380 (97) 279-23-04'] }
+      ],
+      'Хмельницька': [
+        { n: 'ТОВ «Поділля-Кабель-1»', city: 'Хмельницький', addr: 'вул. Гетьмана Мазепи, 5/1', at: '49.41672,27.00408', tel: ['+380 (96) 100-07-26', '+380 (99) 100-07-26', '+380 (93) 100-07-26', '+380 (382) 70-05-05'] }
+      ],
+      'Черкаська': [
+        { n: 'ТОВ «КОЄ»', city: 'Черкаси', addr: 'вул. Смілянська, 44/1, оф. 103', at: '49.43924,32.06058', tel: ['+380 (68) 469-56-80'] }
+      ],
+      'Чернівецька': [
+        { n: 'МПВКП «УніКом»', city: 'Чернівці', addr: 'вул. П. Орлика, 1Д, оф. 108', at: '48.26605,25.93156', tel: ['+380 (372) 58-58-46', '+380 (50) 907-37-37', '+380 (97) 907-37-37'] }
+      ],
+      'Чернігівська': [
+        { n: 'ФОП Горбаченко А. І.', city: 'Чернігів', addr: 'вул. Рокосовського, 68', at: '51.51444,31.31266', tel: ['+380 (97) 794-15-68', '+380 (93) 917-76-30'] }
+      ]
+    };
+    // Google Maps without a key shows one place, the chosen dealer; without a point the drawn map stays.
     // A new id gives a new iframe, so the browser's Back button does not step through the maps
-    const full = D.map((d, i) => ({
-      id: i, n: d.n, reg: d.at ? R[d.r][1] + ' область · ' + d.city : '[Область, місто]', addr: d.addr || '[Адреса]', tel: d.tel || '[Телефон]',
-      call: d.tel ? 'tel:' + d.tel.replace(/[^+0-9]/g, '') : '#',
-      route: d.at ? 'https://www.google.com/maps/dir/?api=1&destination=' + d.at : '#', tab: d.at ? '_blank' : '_self',
+    const D = Object.entries(BY).flatMap(([r, list]) => list.map((d) => ({ r, d }))).map(({ r, d }, id) => ({
+      id, r, n: d.n, addr: d.addr, reg: r + ' область' + (d.city ? ' · ' + d.city : ''),
+      tels: d.tel.map((t) => ({ t, href: 'tel:' + t.replace(/[^+0-9]/g, '') })),
+      route: d.at ? 'https://www.google.com/maps/dir/?api=1&destination=' + d.at : '',
       map: d.at ? 'https://www.google.com/maps?output=embed&hl=uk&z=15&q=' + d.at : ''
     }));
-    const regs = R.map(([id, t]) => ({ t, on: String(s.reg === id), pick: () => this.setState({ reg: id, pin: !id || D[s.pin].r === id ? s.pin : D.findIndex((d) => d.r === id) }) }));
+    const regs = Object.entries(BY).map(([v, list]) => ({ v, count: list.length }));
+    const onReg = (e) => { const reg = e.target.value; this.setState({ reg, open: false, pin: D.find((d) => !reg || d.r === reg).id }); document.getElementById('dealer-panel').scrollTop = 0; };
     // the chosen dealer is marked in the list; a row shows its dealer on the map
-    const rows = full.filter((d) => !s.reg || D[d.id].r === s.reg).map((d) => Object.assign({ cls: s.pin === d.id ? 'on' : '', on: String(s.pin === d.id), pick: () => this.setState({ pin: d.id }) }, d));
-    return Object.assign(this.base(s), { dealer: full[s.pin], regs, regName: R[s.reg][1], rows });
+    const rows = D.filter((d) => !s.reg || d.r === s.reg).map((d) => Object.assign({ cls: s.pin === d.id ? 'on' : '', on: String(s.pin === d.id), pick: () => this.setState({ pin: d.id }) }, d));
+    // tablets and phones show the first eight and «Показати ще (N)»; on a computer the list scrolls, so it has no button (style.css)
+    const MORE = 8, long = rows.length > MORE + 1;
+    return Object.assign(this.base(s), { dealer: D[s.pin], regs, total: D.length, onReg, regName: s.reg ? s.reg + ' область' : 'усі області', rows, long, listCls: long && !s.open ? 'short' : '',
+      openAria: String(s.open), moreLabel: s.open ? 'Згорнути' : 'Показати ще (' + (rows.length - MORE) + ')', toggle: () => this.setState({ open: !s.open }) });
   }
 }
 
