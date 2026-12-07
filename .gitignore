@@ -5,3 +5,6 @@ v/04-11/claude-design-export/*.pdf
 
 # PDF files in brief/ are kept locally
 brief/*.pdf
+
+# Handoff PDF, ZIP and screenshots: built by tools-for-ai/handoff-pdf.cjs
+handoff/
