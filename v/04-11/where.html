@@ -38,10 +38,10 @@
       <sc-for list="{{rows}}" as="d" hint-placeholder-count="8">
         <article class="vac dealer {{d.cls}}">
           <div><h2><button type="button" class="dealer-pick" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.n}}</button></h2><p class="cd">{{d.reg}}</p></div>
-          <div class="spec addr"><span>Адреса</span><b>[Адреса]</b></div>
-          <div class="spec spec-tel"><span>Телефон</span><b>[Телефон]</b></div>
+          <div class="spec addr"><span>Адреса</span><b>{{d.addr}}</b></div>
+          <div class="spec spec-tel"><span>Телефон</span><b>{{d.tel}}</b></div>
           <div class="spec spec-hours"><span>Графік</span><b>[Графік роботи]</b></div>
-          <a href="#" class="btn btn-line" aria-label="Маршрут: {{d.n}}">Маршрут</a>
+          <a href="{{d.route}}" target="{{d.tab}}" rel="noopener" class="btn btn-line" aria-label="Маршрут: {{d.n}}">Маршрут</a>
         </article>
       </sc-for>
     </div>
@@ -49,17 +49,17 @@
   <div class="locator-map">
     <div class="lab">
       <figure class="map" role="group" aria-label="Карта дилерів">
-        <sc-for list="{{pins}}" as="p" hint-placeholder-count="8"><button type="button" class="pin-btn" style="{{p.st}}" aria-pressed="{{p.on}}" aria-label="{{p.aria}}" onClick="{{p.pick}}"><span></span></button></sc-for>
+        <sc-if value="{{dealer.map}}"><iframe id="map-{{dealer.id}}" src="{{dealer.map}}" title="Карта Google: {{dealer.n}}" allowfullscreen></iframe></sc-if>
       </figure>
       <div class="contact-card" aria-live="polite">
         <h2>{{dealer.n}}</h2>
         <small>{{dealer.reg}}</small>
         <div class="clist">
-          <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></i><span>[Адреса]</span></div>
-          <a href="#"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg></i><span class="num">[Телефон]</span></a>
+          <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></i><span>{{dealer.addr}}</span></div>
+          <a href="{{dealer.call}}"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg></i><span class="num">{{dealer.tel}}</span></a>
           <div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></i><span class="num">[Пн–Пт, графік]</span></div>
         </div>
-        <a href="#" class="btn btn-ink">Прокласти маршрут</a>
+        <a href="{{dealer.route}}" target="{{dealer.tab}}" rel="noopener" class="btn btn-ink">Прокласти маршрут</a>
       </div>
     </div>
   </div>
@@ -84,26 +84,31 @@ window.DC_BLOBS = {};
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { cookie: true, menu: false, pin: 2, reg: 0 };
+    this.state = { cookie: true, menu: false, pin: 0, reg: 0 };
   }
   renderVals() {
     const s = this.state;
-    // made-up dealers and places on a drawn map until the company gives the list and a real map takes over
+    // three real dealers from nik-el.com («Партнери») show how a filled row, card and map look; the rest wait for the company's list
     const D = [
-      { n: '[Дилер А]', r: 1, x: 26, y: 44 }, { n: '[Дилер Б]', r: 1, x: 34, y: 58 }, { n: '[Дилер В]', r: 2, x: 44, y: 32 },
-      { n: '[Дилер Г]', r: 2, x: 50, y: 62 }, { n: '[Дилер Д]', r: 3, x: 58, y: 40 }, { n: '[Дилер Е]', r: 3, x: 66, y: 52 },
-      { n: '[Дилер Є]', r: 4, x: 60, y: 72 }, { n: '[Дилер Ж]', r: 4, x: 74, y: 36 }
+      { n: 'ТОВ «Компанія ЛІНА»', r: 1, city: 'Київ', addr: 'вул. Куренівська, 18, офіс 424', at: '50.49389,30.48877', tel: '+380 (44) 222-00-02' },
+      { n: 'ПП «Галиченерго»', r: 2, city: 'Львів', addr: 'вул. Зелена, 273', at: '49.80185,24.06612', tel: '+380 (32) 240-41-46' },
+      { n: 'ТОВ «БУДКОНТИНЕНТСЕРВІС»', r: 3, city: 'Дніпро', addr: 'просп. Олександра Поля, 50д', at: '48.45111,35.01947', tel: '+380 (67) 575-78-87' },
+      { n: '[Дилер Г]', r: 4 }, { n: '[Дилер Д]', r: 4 }, { n: '[Дилер Е]', r: 4 }, { n: '[Дилер Є]', r: 4 }, { n: '[Дилер Ж]', r: 4 }
     ];
-    const inRegion = (d) => !s.reg || d.r === s.reg;
-    // when the list scrolls (wide screens), the dealer picked on the map is brought into it
-    const showInList = () => requestAnimationFrame(() => { const l = document.getElementById('dealer-panel'), r = l && l.querySelector('.dealer.on'); if (!r || l.scrollHeight <= l.clientHeight) return; const a = l.getBoundingClientRect(), b = r.getBoundingClientRect(); if (b.top < a.top) l.scrollTop += b.top - a.top - 8; else if (b.bottom > a.bottom) l.scrollTop += b.bottom - a.bottom + 8; });
-    const pins = D.map((d, i) => ({ d, i })).filter((x) => inRegion(x.d)).map(({ d, i }) => ({ st: 'left: ' + d.x + '%; top: ' + d.y + '%', on: String(s.pin === i), aria: d.n + ', регіон ' + d.r, pick: () => { this.setState({ pin: i }); showInList(); } }));
-    const dd = D[s.pin];
-    const R = [[0, 'Усі регіони'], [1, 'Регіон 1'], [2, 'Регіон 2'], [3, 'Регіон 3'], [4, 'Регіон 4']];
+    const R = [[0, 'Усі регіони'], [1, 'Київська'], [2, 'Львівська'], [3, 'Дніпропетровська'], [4, '[Інші області]']];
+    // Google Maps without a key shows one place, the chosen dealer; a placeholder keeps the drawn map. Coordinates (at), because
+    // Google finds «Куренівська, 18» now in one place, now a kilometre away.
+    // A new id gives a new iframe, so the browser's Back button does not step through the maps
+    const full = D.map((d, i) => ({
+      id: i, n: d.n, reg: d.at ? R[d.r][1] + ' область · ' + d.city : '[Область, місто]', addr: d.addr || '[Адреса]', tel: d.tel || '[Телефон]',
+      call: d.tel ? 'tel:' + d.tel.replace(/[^+0-9]/g, '') : '#',
+      route: d.at ? 'https://www.google.com/maps/dir/?api=1&destination=' + d.at : '#', tab: d.at ? '_blank' : '_self',
+      map: d.at ? 'https://www.google.com/maps?output=embed&hl=uk&z=15&q=' + d.at : ''
+    }));
     const regs = R.map(([id, t]) => ({ t, on: String(s.reg === id), pick: () => this.setState({ reg: id, pin: !id || D[s.pin].r === id ? s.pin : D.findIndex((d) => d.r === id) }) }));
-    // the chosen dealer is marked in the list; a row picks its dealer as a pin on the map does
-    const rows = D.map((d, i) => ({ d, i })).filter((x) => inRegion(x.d)).map(({ d, i }) => ({ n: d.n, reg: 'Регіон ' + d.r + ' · [область]', cls: s.pin === i ? 'on' : '', on: String(s.pin === i), pick: () => this.setState({ pin: i }) }));
-    return Object.assign(this.base(s), { pins, dealer: { n: dd.n, reg: 'Регіон ' + dd.r + ' · [область, місто]' }, regs, regName: R[s.reg][1], rows });
+    // the chosen dealer is marked in the list; a row shows its dealer on the map
+    const rows = full.filter((d) => !s.reg || D[d.id].r === s.reg).map((d) => Object.assign({ cls: s.pin === d.id ? 'on' : '', on: String(s.pin === d.id), pick: () => this.setState({ pin: d.id }) }, d));
+    return Object.assign(this.base(s), { dealer: full[s.pin], regs, regName: R[s.reg][1], rows });
   }
 }
 
